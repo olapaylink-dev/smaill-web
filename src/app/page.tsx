@@ -38,9 +38,14 @@ export default function Home() {
           <a href="#pi-network">Pi Network</a>
         </nav>
 
-        <a className="header-cta" href="#portals">
-          Get started <span>↗</span>
-        </a>
+        <div className="header-auth">
+          <a href="/login" className="header-login">
+            Login
+          </a>
+          <a href="/register" className="header-cta">
+            Register <span>↗</span>
+          </a>
+        </div>
       </header>
 
       <section className="hero">
@@ -63,11 +68,11 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a href="#portals" className="button-primary">
-              Explore SMAILL <span>→</span>
+            <a href="/register" className="button-primary">
+              Get Started <span>→</span>
             </a>
-            <a href="#how-it-works" className="button-secondary">
-              Discover how it works
+            <a href="/login" className="button-secondary">
+              Login to SMAILL
             </a>
           </div>
 
