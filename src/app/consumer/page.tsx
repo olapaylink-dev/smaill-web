@@ -42,6 +42,11 @@ export default async function ConsumerDashboard() {
     cache: "no-store",
   });
 
+  console.log("Consumer backend response:", {
+    status: response.status,
+    ok: response.ok,
+  });
+
   if (response.status === 401 || response.status === 403) {
     redirect("/login");
   }
