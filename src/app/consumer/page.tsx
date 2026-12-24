@@ -21,6 +21,10 @@ export default async function ConsumerDashboard() {
   const cookieStore = await cookies();
   const token = cookieStore.get("smaill_token")?.value;
 
+  console.log("Consumer session check:", {
+    cookiePresent: Boolean(token),
+  });
+
   if (!token) redirect("/login");
 
   const apiUrl = process.env.NEXT_PUBLIC_SMAILL_API_URL;
