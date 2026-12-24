@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [piLoading, setPiLoading] = useState(false);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,6 +40,67 @@ export default function LoginPage() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handlePiLogin() {
+    setError("");
+    setPiLoading(true);
+
+    try {
+      const pi = window.Pi as
+        | {
+            authenticate: (
+              scopes: string[],
+              onIncompletePaymentFound: (payment: unknown) => void
+            ) => Promise<{
+              accessToken: string;
+            }>;
+          }
+        | undefined;
+
+      if (!pi || typeof pi.authenticate !== "function") {
+        throw new Error(
+          "Pi authentication is unavailable. Please open SMAILL in Pi Browser."
+        );
+      }
+
+      const authResult = await pi.authenticate(
+        ["username"],
+        () => {
+          console.warn("An incomplete Pi payment was detected.");
+        }
+      );
+
+      if (!authResult?.accessToken) {
+        throw new Error("Pi authentication did not return an access token.");
+      }
+
+      const response = await fetch("/api/auth/pi", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          accessToken: authResult.accessToken,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Pi login failed.");
+      }
+
+      window.location.href = "/consumer";
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Pi login failed. Please try again."
+      );
+    } finally {
+      setPiLoading(false);
     }
   }
 
@@ -97,12 +159,31 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || piLoading}
               className="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
+
+          <div className="my-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-gray-200" />
+            <span className="text-sm text-gray-500">OR</span>
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handlePiLogin}
+            disabled={loading || piLoading}
+            className="w-full rounded-lg border border-gray-300 bg-[#43206b] px-4 py-3 font-semibold text-white transition hover:bg-[#351853] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {piLoading ? "Connecting to Pi..." : "Continue with Pi"}
+          </button>
+
+          <p className="mt-3 text-center text-xs text-gray-500">
+            Pi login is available inside Pi Browser.
+          </p>
 
           <p className="mt-6 text-center text-sm text-gray-600">
             Don't have an account?{" "}
